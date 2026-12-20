@@ -628,20 +628,156 @@ dialog button.btn {
     border-radius: 11px;
   }
 }
+.avatar {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#results .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+#results {
+  top: calc(100% + 9px);
+  text-align: left;
+}
+#results button:hover,
+#results button:focus-visible {
+  background: #222f46;
+}
+#results button + button {
+  border-top: 1px solid var(--line);
+}
+#results .who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+#results .who b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 550;
+}
+#landing,
+.cta {
+  display: none;
+}
+.start #landing {
+  display: block;
+  text-align: center;
+  margin: clamp(54px, 19vh, 212px) auto 32px;
+  max-width: 665px;
+}
+.start #export,
+.start #profile,
+.start #view,
+.start nav,
+.start footer,
+.start #search kbd {
+  display: none;
+}
+.start {
+  min-height: 100vh;
+  background: radial-gradient(ellipse 58% 52% at 50% 37%, #142341 0%, #0d1422 55%, #0a0d13 100%);
+}
+#landing h1 {
+  font-size: clamp(31px, 5vw, 49px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  margin: 13px 0 12px;
+}
+#landing p {
+  font-size: 16px;
+  color: #a5b4c9;
+  margin: 0 auto 30px;
+  text-wrap: balance;
+}
+#landing .search {
+  margin: auto;
+  max-width: none;
+}
+#landing .field {
+  padding: 9px 10px 9px 20px;
+  border-radius: 16px;
+  background: #111927;
+  box-shadow: 0 15px 46px #03071266;
+  border: 1px solid #3b4a67;
+  gap: 14px;
+}
+#landing .field:focus-within {
+  border-color: #729aff;
+  box-shadow: 0 0 0 4px #4169be24;
+}
+#landing input {
+  font-size: 16px;
+}
+#landing .blue {
+  padding: 13px 19px;
+  background: #4e7eea;
+  color: white;
+  border-radius: 10px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 600;
+}
+#landing .cta {
+  display: inline;
+}
+#landing .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #89adff;
+  font-weight: 650;
+}
+.start #status:not(:empty) {
+  max-width: 665px;
+  margin: 16px auto;
+}
+@media (max-width: 570px) {
+  #landing .cta {
+    display: none;
+  }
+  #landing .blue {
+    padding: 12px;
+  }
+  #landing .field {
+    gap: 9px;
+    padding: 7px 7px 7px 12px;
+  }
+  #landing p {
+    font-size: 14px;
+  }
+  #results button {
+    padding: 10px;
+  }
+  .start #landing {
+    margin-top: 14vh;
+  }
+}
 </style></head>
-<body>
+<body class="start">
 <header><div class="wrap top flex items-center justify-between gap-8">
-<button class="brand flex items-center gap-2" id="home" title="Open the sample profile"><svg viewBox="0 0 32 32" fill="none"><path d="M3 10 16 3 29 10 16 17Z" fill="#95b6ff"/><path d="m3 15 13 7 13-7M3 21l13 7 13-7" stroke="#5486ff" stroke-width="4" stroke-linejoin="round"/></svg>PolyLens</button>
-<form class="search" id="search"><div class="field"><span data-icon="search"></span><input id="query" placeholder="Search username or wallet address" aria-label="Username or wallet address" autocomplete="off" spellcheck="false"><kbd class="wideOnly">/</kbd><button aria-label="Analyze" class="blue" data-icon="arrow"></button></div><div class="card shadow-xl" id="results"></div></form>
+<button class="brand flex items-center gap-2" id="home" title="Return to search"><svg viewBox="0 0 32 32" fill="none"><path d="M3 10 16 3 29 10 16 17Z" fill="#95b6ff"/><path d="m3 15 13 7 13-7M3 21l13 7 13-7" stroke="#5486ff" stroke-width="4" stroke-linejoin="round"/></svg>PolyLens</button>
+<form class="search" id="search"><div class="field"><span data-icon="search"></span><input id="query" placeholder="Search username or wallet address" aria-label="Username or wallet address" autocomplete="off" spellcheck="false"><kbd class="wideOnly">/</kbd><button aria-label="Analyze" class="blue"><span class="cta">Analyze</span><span data-icon="arrow"></span></button></div><div class="card shadow-xl" id="results"></div></form>
 <div class="flex items-center gap-4"><button class="muted flex items-center gap-2" id="help"><span data-icon="info"></span>Methodology</button><button class="btn" id="export" disabled><span data-icon="down"></span>Export</button></div>
 </div></header>
-<main class="wrap"><div id="status" role="status"></div><div class="flex items-center justify-between gap-3 flex-wrap" id="profile"></div><nav id="nav"></nav><div id="view" class="stack"></div>
-<footer class="flex justify-between flex-wrap gap-3"><span>PolyLens &nbsp; / &nbsp; Public Polymarket data · USD · UTC</span><button id="example">Load vinii snapshot</button></footer></main>
+<main class="wrap"><section id="landing"><div class="eyebrow">POLYMARKET ANALYTICS</div><h1>Analyze a trader</h1><p>Enter a username, wallet address or Polymarket profile link.</p></section><div id="status" role="status"></div><div class="flex items-center justify-between gap-3 flex-wrap" id="profile"></div><nav id="nav"></nav><div id="view" class="stack"></div>
+<footer class="flex justify-between flex-wrap gap-3"><span>PolyLens &nbsp; / &nbsp; Public Polymarket data · USD · UTC</span><button onclick="home()">New search</button></footer></main>
 <dialog id="modal"></dialog>
 <script>
 'use strict';
 const wasmData = '__WASM__',
-  demoData = '__DEMO__',
   news = __NEWS__;
 const $ = (id) => document.getElementById(id),
   esc = (x) =>
@@ -930,8 +1066,10 @@ async function present(d, src, id) {
   raw = src;
   range = 5;
   mode = 'trade_pnl';
+  document.body.classList.remove('start');
+  $('home').after($('search'));
   $('profile').innerHTML =
-    `<div class="flex items-center gap-4 min-w-0"><div class="avatar shrink-0">${esc(d.name[0].toUpperCase())}</div><div class="min-w-0"><div class="flex items-center gap-3 flex-wrap"><h1>${esc(d.name)}</h1><span class="chip ${src ? 'live' : ''}"><i class="dot"></i>${src ? 'Fetched' : 'Snapshot'}</span></div><div class="flex gap-2 items-center muted mt-1"><button class="flex items-center gap-2" onclick="copyWallet(this)" title="Copy address">${short(d.wallet)} ${icon('copy', 13)}</button>${link('https://polymarket.com/profile/' + d.wallet, icon('external', 14))}</div></div></div><div class="flex items-center gap-4"><span class="muted flex items-center gap-2">${icon('calendar')} ${d.rows.length ? date(d.rows[0][0]) + ' – ' + date(d.rows.at(-1)[0]) : 'No activity'}</span><button class="btn" title="Fetch current history" onclick="loadWallet(D.wallet,D.name)">${icon('refresh', 14)} Refresh</button></div>`;
+    `<div class="flex items-center gap-4 min-w-0">${avatar(d.name, d.photo)}<div class="min-w-0"><div class="flex items-center gap-3 flex-wrap"><h1>${esc(d.name)}</h1><span class="chip live"><i class="dot"></i>Fetched</span></div><div class="flex gap-2 items-center muted mt-1"><button class="flex items-center gap-2" onclick="copyWallet(this)" title="Copy address">${short(d.wallet)} ${icon('copy', 13)}</button>${link('https://polymarket.com/profile/' + d.wallet, icon('external', 14))}</div></div></div><div class="flex items-center gap-4"><span class="muted flex items-center gap-2">${icon('calendar')} ${d.rows.length ? date(d.rows[0][0]) + ' – ' + date(d.rows.at(-1)[0]) : 'No activity'}</span><button class="btn" title="Fetch current history" onclick="loadWallet(D.wallet,D.name,D.photo)">${icon('refresh', 14)} Refresh</button></div>`;
   $('export').disabled = false;
   statusText('');
   go(0);
@@ -965,15 +1103,63 @@ function start() {
   $('results').innerHTML = '';
   return version;
 }
-async function example() {
-  const id = start();
-  statusText('Analyzing saved history…');
-  try {
-    const stream = new Blob([bytes(demoData)]).stream().pipeThrough(new DecompressionStream('gzip'));
-    await present(await new Response(stream).json(), null, id);
-  } catch (e) {
-    if (id === version) statusText('Snapshot unavailable. ' + e.message, true);
+function home() {
+  cancel();
+  lookupID++;
+  clearTimeout(timer);
+  D = R = A = raw = scope = null;
+  choices = [];
+  for (const id of ['profile', 'nav', 'view', 'results']) $(id).replaceChildren();
+  $('export').disabled = true;
+  $('query').value = '';
+  document.body.classList.add('start');
+  $('landing').append($('search'));
+  window.scrollTo(0, 0);
+}
+function photoURL(...sources) {
+  for (const value of sources) {
+    if (!value) continue;
+    try {
+      const u = new URL(value);
+      if (
+        u.protocol === 'https:' &&
+        !u.username &&
+        !u.password &&
+        (u.hostname.endsWith('.polymarket.com') ||
+          u.hostname === 'polymarket.com' ||
+          /^polymarket-[a-z0-9-]+\.s3[.-]([a-z0-9-]+\.)?amazonaws\.com$/.test(u.hostname) ||
+          ['pbs.twimg.com', 'lh3.googleusercontent.com'].includes(u.hostname))
+      )
+        return u.href;
+    } catch {}
   }
+  return '';
+}
+function avatar(name, src) {
+  const url = photoURL(src);
+  return `<span class="avatar" aria-hidden="true">${esc(Array.from(name || '?')[0].toUpperCase())}${url ? `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+}
+async function publicProfile(wallet, signal) {
+  try {
+    const response = await fetch(
+      'https://gamma-api.polymarket.com/public-profile?address=' + encodeURIComponent(wallet),
+      { signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]), credentials: 'omit' },
+    );
+    if (response.ok) {
+      const p = await response.json();
+      if (p?.proxyWallet?.toLowerCase() === wallet.toLowerCase()) return p;
+    }
+  } catch {}
+  return null;
+}
+function showChoices() {
+  $('results').innerHTML =
+    choices
+      .map((p, i) => {
+        const name = p.name || p.pseudonym || short(p.proxyWallet);
+        return `<button type="button" onclick="choose(${i})"><span class="who">${avatar(name, p.profileImage)}<b>${esc(name)}</b></span><small>${short(p.proxyWallet)}</small></button>`;
+      })
+      .join('') || '<div class="p-4 muted">No matching profile. Try a wallet address.</div>';
 }
 async function request(url, signal) {
   for (let i = 0; i < 4; i++) {
@@ -1006,7 +1192,12 @@ async function search(submit) {
     .replace(/^@/, '');
   if (!q) return;
   if (valid(q)) {
-    if (submit) loadWallet(q.toLowerCase());
+    if (submit) return loadWallet(q.toLowerCase());
+    const p = await publicProfile(q, AbortSignal.timeout(12000));
+    if (p && current === lookupID) {
+      choices = [p];
+      showChoices();
+    }
     return;
   }
   if (/^0x/i.test(q) && q.length > 20) {
@@ -1027,13 +1218,7 @@ async function search(submit) {
       [p.name, p.pseudonym].some((n) => n?.toLowerCase() === q.toLowerCase()),
     );
     if (submit && exact.length === 1) return choose(choices.indexOf(exact[0]));
-    $('results').innerHTML =
-      choices
-        .map(
-          (p, i) =>
-            `<button type="button" onclick="choose(${i})"><span>${esc(p.name || p.pseudonym)}</span><small>${short(p.proxyWallet)}</small></button>`,
-        )
-        .join('') || '<div class="p-4 muted">No matching profile. Try a wallet address.</div>';
+    showChoices();
   } catch (e) {
     if (current === lookupID && value === $('query').value)
       $('results').innerHTML =
@@ -1042,7 +1227,7 @@ async function search(submit) {
 }
 function choose(i) {
   const p = choices[i];
-  loadWallet(p.proxyWallet, p.name || p.pseudonym);
+  loadWallet(p.proxyWallet, p.name || p.pseudonym, p.profileImage);
 }
 $('query').oninput = () => {
   clearTimeout(timer);
@@ -1054,19 +1239,28 @@ $('search').onsubmit = (e) => {
   search(true);
 };
 document.addEventListener('click', (e) => {
-  if (!e.target.closest('form')) $('results').innerHTML = '';
+  if (!e.target.closest('form')) {
+    lookupID++;
+    clearTimeout(timer);
+    $('results').innerHTML = '';
+  }
 });
 document.onkeydown = (e) => {
   if (e.key === '/' && !e.target.matches('input,select')) {
     e.preventDefault();
     $('query').focus();
   }
-  if (e.key === 'Escape') $('results').innerHTML = '';
+  if (e.key === 'Escape') {
+    lookupID++;
+    clearTimeout(timer);
+    $('results').innerHTML = '';
+  }
 };
-async function loadWallet(wallet, name) {
+async function loadWallet(wallet, name, photo) {
   const id = start(),
     signal = controller.signal;
   $('query').value = '';
+  const identity = publicProfile(wallet, signal);
   statusText('Fetching public history for ' + short(wallet) + '…');
   const files = {},
     routes = {
@@ -1173,10 +1367,26 @@ async function loadWallet(wallet, name) {
         +set.has(key(r)),
       ])
       .sort((a, b) => a[0] - b[0]);
+    const trader = await identity;
+    if (id !== version) return;
     await present(
       {
         wallet,
-        name: name || files.trades[0]?.name || files.activity[0]?.name || short(wallet),
+        photo: photoURL(
+          trader?.profileImage,
+          photo,
+          files.open[0]?.profile_image,
+          files.trades[0]?.profile_image,
+          files.activity[0]?.profile_image,
+          files.closed[0]?.profile_image,
+        ),
+        name:
+          trader?.name ||
+          name ||
+          trader?.pseudonym ||
+          files.trades[0]?.name ||
+          files.activity[0]?.name ||
+          short(wallet),
         markets,
         pos: [...positions.values()],
         rows,
@@ -1191,7 +1401,11 @@ async function loadWallet(wallet, name) {
     if (id === version) {
       controller.abort();
       statusText(
-        'Could not load ' + short(wallet) + '. ' + e.message + ' Previous results are unchanged.',
+        'Could not load ' +
+          short(wallet) +
+          '. ' +
+          e.message +
+          (D ? ' Previous results are unchanged.' : ''),
         true,
       );
     }
@@ -1981,7 +2195,7 @@ function modal(title, body) {
 function help() {
   modal(
     'How to read PolyLens',
-    `<div class="note"><p>Search by public username, Polymarket profile URL or proxy wallet address. The initial vinii snapshot was collected December 20, 2026. Refresh retrieves new data. Searches and downloads use only public Polymarket APIs.</p>
+    `<div class="note"><p>Search by public username, Polymarket profile URL or proxy wallet address. Refresh retrieves new data. Searches and downloads use only public Polymarket APIs.</p>
 <p><b>Performance.</b> The chart shows cumulative marks. The selected period’s headline shows its change. Daily returns use consecutive UTC marks, rounded to cents for winning streaks. P&L includes open positions. Economic P&L incorporates net fees and other wallet income. Feeds update at different times.</p>
 <p><b>Events.</b> First buy sets the 10¢ band, lower bound inclusive. For tied timestamps the first feed record wins. Combine both sides and all markets under the same event ID. Exclude open or incomplete groups. Even sub-cent profits count. The closed count means the trader exited or the position resolved.</p>
 <p><b>Lots.</b> Match oldest shares first per outcome. Each sale may create several matches. Returns use the raw price change. Profit uses reported cash including embedded fees. Merging pays $1 per pair. Credit the combined profit to the earlier leg, since the other purchase can close the bet. Treat splits as separate inventory at 50¢ per side. The remaining cost is compared with position value. For unmatched inventory without a mark, assume zero value and disclose its cost. Rewards, rebates and combo positions are outside band estimates.</p>
@@ -1989,53 +2203,6 @@ function help() {
   );
 }
 function download(key) {
-  const normalized = () => {
-    if (key === 'open' || key === 'closed' || key === 'redeemable')
-      return D.pos
-        .filter((r) => r[2] === key.toUpperCase())
-        .map(
-          ([
-            m,
-            i,
-            status,
-            avg_price,
-            current_size,
-            current_price,
-            current_value,
-            total_pnl,
-            realized_pnl,
-            unrealized_pnl,
-          ]) => ({
-            condition_id: D.markets[m][3],
-            title: D.markets[m][0],
-            outcome: D.markets[m][2][i],
-            event_slug: D.markets[m][1],
-            status,
-            avg_price,
-            current_size,
-            current_price,
-            current_value,
-            total_pnl,
-            realized_pnl,
-            unrealized_pnl,
-          }),
-        );
-    if (key === 'pnl') return D.points;
-    return D.rows
-      .filter((r) => key === 'activity' || ['BUY', 'SELL'].includes(r[1]))
-      .map(([timestamp, action, m, i, size, price, usdc_size, taker]) => ({
-        timestamp,
-        action,
-        condition_id: D.markets[m]?.[3],
-        title: D.markets[m]?.[0],
-        event_slug: D.markets[m]?.[1],
-        outcome: ['BUY', 'SELL'].includes(action) ? D.markets[m]?.[2][i] : null,
-        size,
-        price,
-        usdc_size,
-        taker: !!taker,
-      }));
-  };
   let v =
     key === 'profile'
       ? D
@@ -2054,9 +2221,7 @@ function download(key) {
             ? A.daily
             : key === 'monthly'
               ? A.monthly
-              : raw
-                ? raw[key]
-                : normalized();
+              : raw[key];
   const url = URL.createObjectURL(new Blob([JSON.stringify(v)], { type: 'application/json' })),
     a = document.createElement('a');
   a.href = url;
@@ -2067,9 +2232,12 @@ function download(key) {
 $('export').onclick = () =>
   modal(
     'Export JSON',
-    `<p class="note">Profile includes all normalized activity, positions and P&L. Analytics includes FIFO matches indexed to the profile’s activity rows.</p>${['profile', 'analytics', 'price-bands', 'daily', 'monthly', ...(raw ? Object.keys(raw) : ['trades', 'activity', 'open', 'closed', 'redeemable', 'pnl'])].map((k) => `<button class="btn" onclick="download('${k}')">${icon('down')}${k}.json</button>`).join('')}${!raw ? '<p class="note">The saved snapshot exports normalized rows. Refresh to export raw API responses with transaction hashes.</p>' : ''}`,
+    `<p class="note">Profile includes all normalized activity, positions and P&L. Analytics includes FIFO matches indexed to the profile’s activity rows.</p>${['profile', 'analytics', 'price-bands', 'daily', 'monthly', ...Object.keys(raw)].map((k) => `<button class="btn" onclick="download('${k}')">${icon('down')}${k}.json</button>`).join('')}`,
   );
 $('help').onclick = help;
-$('home').onclick = $('example').onclick = example;
-example();
+$('home').onclick = () => {
+  home();
+  $('query').focus();
+};
+home();
 </script></body></html>
