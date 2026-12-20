@@ -1,0 +1,2243 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PolyLens — Polymarket profile analyzer</title>
+<style>/* TAILWIND */</style>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0a0d13;
+  --panel: #11161f;
+  --line: #242b37;
+  --muted: #94a1b6;
+  --blue: #729aff;
+  --good: #3ad6ab;
+  --red: #ff7989;
+  --ink: #eff3fa;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.5 Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+select {
+  cursor: pointer;
+}
+button:hover,
+a:hover {
+  color: white;
+  filter: brightness(1.15);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+input:focus {
+  outline: none;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--blue);
+}
+svg {
+  flex: none;
+}
+small,
+.muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+.good {
+  color: var(--good);
+}
+.bad {
+  color: var(--red);
+}
+.blue,
+a {
+  color: var(--blue);
+}
+.wrap {
+  max-width: 1440px;
+  margin: auto;
+  padding: 0 4.5%;
+}
+header {
+  background: #0e121a;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.9px;
+}
+.brand svg {
+  width: 31px;
+  height: 32px;
+}
+.top {
+  height: 76px;
+}
+.search {
+  position: relative;
+  max-width: 540px;
+  flex: 1;
+}
+.field,
+.btn,
+select {
+  border: 1px solid #2a3241;
+  background: #161c27;
+  border-radius: 9px;
+  padding: 9px 13px;
+  color: #cdd6e6;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.field {
+  width: 100%;
+  color: var(--muted);
+  background: #0a0e15;
+}
+.field:focus-within {
+  border-color: var(--blue);
+}
+input {
+  min-width: 0;
+  background: transparent;
+  flex: 1;
+  color: white;
+}
+input::placeholder {
+  color: #8792a7;
+}
+kbd {
+  background: #1d2330;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+#results {
+  position: absolute;
+  top: 48px;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 340px;
+  overflow: auto;
+}
+#results button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 16px;
+  text-align: left;
+  gap: 8px;
+}
+#results button:hover {
+  background: #1d273a;
+}
+#results:empty {
+  display: none;
+}
+#profile {
+  padding: 27px 0 21px;
+}
+.avatar {
+  width: 53px;
+  height: 53px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 73% 20%, #a4ffff, transparent 47%),
+    linear-gradient(145deg, #7670ff 30%, #383eba 65%, #ba95ff);
+  box-shadow: inset 0 0 0 1px #ffffff29;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+  font-weight: 700;
+  text-shadow: 0 2px 8px #1117;
+}
+h1 {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 16px;
+  letter-spacing: -0.25px;
+  font-weight: 600;
+}
+h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.chip {
+  background: #202a40;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  color: #a8c3ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.live {
+  background: #10382f;
+  color: var(--good);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  border-radius: 100%;
+  display: inline-block;
+}
+nav {
+  display: flex;
+  gap: 26px;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: none;
+  margin-bottom: 21px;
+}
+nav button {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  padding: 12px 1px;
+  border-bottom: 2px solid transparent;
+}
+nav button.active {
+  color: #8cafff;
+  border-color: #6895ff;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+}
+.pad {
+  padding: 21px 23px;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(295px, 1fr);
+  gap: 16px;
+}
+.seg {
+  display: flex;
+  gap: 2px;
+  background: #0a0e16;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 3px;
+  overflow: auto;
+  max-width: 100%;
+}
+.seg button {
+  padding: 5px 11px;
+  color: var(--muted);
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.seg .on {
+  background: #253556;
+  color: #a8c5ff;
+}
+.big {
+  font-size: clamp(26px, 2.45vw, 37px);
+  font-weight: 600;
+  letter-spacing: -1.4px;
+  line-height: 1.35;
+}
+.num {
+  font-size: 23px;
+  letter-spacing: -0.65px;
+  font-weight: 600;
+  margin: 6px 0 1px;
+}
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #aab6c9;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.metric {
+  position: relative;
+  overflow: hidden;
+  padding: 17px 18px;
+}
+.metric .spark {
+  position: absolute;
+  right: 14px;
+  bottom: 20px;
+  width: 28%;
+  max-width: 96px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+.donut {
+  width: 150px;
+  height: 150px;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+  margin: 17px auto 15px;
+  transform: rotate(-40deg);
+}
+.donut > div {
+  width: 130px;
+  height: 130px;
+  border-radius: 100%;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(40deg);
+}
+.key {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 0;
+  color: #b1bcd0;
+  font-size: 13px;
+}
+.key b {
+  color: var(--ink);
+  margin-left: auto;
+  font-weight: 550;
+}
+.key small {
+  width: 53px;
+  text-align: right;
+}
+#plot {
+  position: relative;
+  height: 227px;
+  margin-top: 12px;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+#plot svg {
+  overflow: visible;
+}
+.tip {
+  position: absolute;
+  top: 5px;
+  background: #20293a;
+  border: 1px solid #3b4963;
+  border-radius: 7px;
+  padding: 7px 11px;
+  pointer-events: none;
+  z-index: 2;
+  font-size: 12px;
+  box-shadow: 0 4px 15px #0004;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.head {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.scroll {
+  overflow: auto;
+  max-height: 660px;
+  border-radius: 0 0 14px 14px;
+}
+table {
+  width: 100%;
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: right;
+}
+th {
+  font-size: 11.5px;
+  color: #a1aec2;
+  font-weight: 500;
+  background: #151b26;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+td,
+th {
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  padding-left: 20px;
+}
+td:last-child,
+th:last-child {
+  padding-right: 20px;
+}
+tr:hover td {
+  background: #191f2b;
+}
+td button {
+  text-align: left;
+  color: #b2caff;
+}
+td .title {
+  white-space: normal;
+  min-width: 175px;
+  max-width: 345px;
+  display: block;
+  line-height: 1.4;
+}
+.bar {
+  height: 6px;
+  border-radius: 10px;
+  background: #252e40;
+  overflow: hidden;
+  min-width: 55px;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+  background: #6c97ff;
+}
+.note {
+  color: #a0aec3;
+  font-size: 13px;
+  max-width: 92ch;
+  line-height: 1.65;
+}
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.toolbar .field {
+  flex: 1;
+  min-width: 165px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sub {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.badge {
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  font-weight: 600;
+  background: #202a3a;
+  border-radius: 5px;
+  padding: 3px 7px;
+}
+#status:not(:empty) {
+  padding: 13px 16px;
+  background: #17243b;
+  border: 1px solid #2d4368;
+  border-radius: 10px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#status.error {
+  background: #361e2a;
+  border-color: #703544;
+}
+.spin {
+  border: 2px solid #586680;
+  border-top-color: #acc6ff;
+  border-radius: 50%;
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+footer {
+  padding: 24px 0 36px;
+  color: var(--muted);
+  font-size: 12px;
+}
+dialog {
+  margin: auto;
+  background: var(--panel);
+  border: 1px solid #344055;
+  border-radius: 16px;
+  max-width: min(700px, 95vw);
+  width: 100%;
+  max-height: 86vh;
+  color: var(--ink);
+  padding: 22px;
+}
+dialog::backdrop {
+  background: #03060bbf;
+}
+dialog p {
+  margin: 12px 0;
+}
+dialog button.btn {
+  margin: 4px;
+}
+#hourly {
+  display: flex;
+  gap: 5px;
+  height: 140px;
+  align-items: end;
+}
+#hourly i {
+  background: linear-gradient(#87afff, #426bd6);
+  border-radius: 4px 4px 0 0;
+  flex: 1;
+}
+.empty {
+  text-align: center;
+  padding: 34px;
+  color: var(--muted);
+}
+@media (max-width: 1040px) {
+  .wrap {
+    padding: 0 3%;
+  }
+  .metric .spark {
+    display: none;
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1.8fr) minmax(240px, 1fr);
+  }
+  .pad {
+    padding: 17px;
+  }
+  .seg button {
+    padding: 5px 8px;
+  }
+  .top {
+    gap: 16px !important;
+  }
+}
+@media (max-width: 800px) {
+  .hero,
+  .split {
+    grid-template-columns: 100%;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .top {
+    height: auto;
+    padding: 14px 0;
+    flex-wrap: wrap;
+  }
+  .search {
+    order: 3;
+    min-width: 100%;
+    max-width: none;
+  }
+  .wrap {
+    padding: 0 15px;
+  }
+  #profile {
+    padding: 20px 0 12px;
+  }
+  nav {
+    gap: 18px;
+  }
+  .metric {
+    padding: 14px;
+  }
+  .num {
+    font-size: 20px;
+  }
+  .stack {
+    gap: 12px;
+  }
+  .donut {
+    margin: 10px auto;
+  }
+  #plot {
+    height: 200px;
+  }
+  .wideOnly {
+    display: none;
+  }
+  .head {
+    padding: 15px;
+  }
+  .seg button {
+    font-size: 11px;
+  }
+  .label {
+    font-size: 12px;
+  }
+  .field input {
+    font-size: 16px;
+  }
+  .card {
+    border-radius: 11px;
+  }
+}
+.avatar {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#results .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+}
+#results {
+  top: calc(100% + 9px);
+  text-align: left;
+}
+#results button:hover,
+#results button:focus-visible {
+  background: #222f46;
+}
+#results button + button {
+  border-top: 1px solid var(--line);
+}
+#results .who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+#results .who b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 550;
+}
+#landing,
+.cta {
+  display: none;
+}
+.start #landing {
+  display: block;
+  text-align: center;
+  margin: clamp(54px, 19vh, 212px) auto 32px;
+  max-width: 665px;
+}
+.start #export,
+.start #profile,
+.start #view,
+.start nav,
+.start footer,
+.start #search kbd {
+  display: none;
+}
+.start {
+  min-height: 100vh;
+  background: radial-gradient(ellipse 58% 52% at 50% 37%, #142341 0%, #0d1422 55%, #0a0d13 100%);
+}
+#landing h1 {
+  font-size: clamp(31px, 5vw, 49px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  margin: 13px 0 12px;
+}
+#landing p {
+  font-size: 16px;
+  color: #a5b4c9;
+  margin: 0 auto 30px;
+  text-wrap: balance;
+}
+#landing .search {
+  margin: auto;
+  max-width: none;
+}
+#landing .field {
+  padding: 9px 10px 9px 20px;
+  border-radius: 16px;
+  background: #111927;
+  box-shadow: 0 15px 46px #03071266;
+  border: 1px solid #3b4a67;
+  gap: 14px;
+}
+#landing .field:focus-within {
+  border-color: #729aff;
+  box-shadow: 0 0 0 4px #4169be24;
+}
+#landing input {
+  font-size: 16px;
+}
+#landing .blue {
+  padding: 13px 19px;
+  background: #4e7eea;
+  color: white;
+  border-radius: 10px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 600;
+}
+#landing .cta {
+  display: inline;
+}
+#landing .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #89adff;
+  font-weight: 650;
+}
+.start #status:not(:empty) {
+  max-width: 665px;
+  margin: 16px auto;
+}
+@media (max-width: 570px) {
+  #landing .cta {
+    display: none;
+  }
+  #landing .blue {
+    padding: 12px;
+  }
+  #landing .field {
+    gap: 9px;
+    padding: 7px 7px 7px 12px;
+  }
+  #landing p {
+    font-size: 14px;
+  }
+  #results button {
+    padding: 10px;
+  }
+  .start #landing {
+    margin-top: 14vh;
+  }
+}
+</style></head>
+<body class="start">
+<header><div class="wrap top flex items-center justify-between gap-8">
+<button class="brand flex items-center gap-2" id="home" title="Return to search"><svg viewBox="0 0 32 32" fill="none"><path d="M3 10 16 3 29 10 16 17Z" fill="#95b6ff"/><path d="m3 15 13 7 13-7M3 21l13 7 13-7" stroke="#5486ff" stroke-width="4" stroke-linejoin="round"/></svg>PolyLens</button>
+<form class="search" id="search"><div class="field"><span data-icon="search"></span><input id="query" placeholder="Search username or wallet address" aria-label="Username or wallet address" autocomplete="off" spellcheck="false"><kbd class="wideOnly">/</kbd><button aria-label="Analyze" class="blue"><span class="cta">Analyze</span><span data-icon="arrow"></span></button></div><div class="card shadow-xl" id="results"></div></form>
+<div class="flex items-center gap-4"><button class="muted flex items-center gap-2" id="help"><span data-icon="info"></span>Methodology</button><button class="btn" id="export" disabled><span data-icon="down"></span>Export</button></div>
+</div></header>
+<main class="wrap"><section id="landing"><div class="eyebrow">POLYMARKET ANALYTICS</div><h1>Analyze a trader</h1><p>Enter a username, wallet address or Polymarket profile link.</p></section><div id="status" role="status"></div><div class="flex items-center justify-between gap-3 flex-wrap" id="profile"></div><nav id="nav"></nav><div id="view" class="stack"></div>
+<footer class="flex justify-between flex-wrap gap-3"><span>PolyLens &nbsp; / &nbsp; Public Polymarket data · USD · UTC</span><button onclick="home()">New search</button></footer></main>
+<dialog id="modal"></dialog>
+<script>
+'use strict';
+const wasmData = '__WASM__',
+  news = __NEWS__;
+const $ = (id) => document.getElementById(id),
+  esc = (x) =>
+    String(x ?? '').replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    );
+const paths = {
+  search: 'M20 20l-5-5 M17 10A7 7 0 1 1 3 10a7 7 0 1 1 14 0',
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  info: 'M12 11v6m0-10v.2 M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0',
+  down: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  bars: 'M4 20v-7m5 7V5m6 15V9m5 11V3',
+  wave: 'M2 12h5l3-9 4 18 3-9h5',
+  wallet: 'M3 7h17v13H3zM3 7V5l14-3v5m4 4h-6v5h6z',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+  calendar: 'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18',
+  news: 'M5 5H2v15h17a2 2 0 0 0 2-2V3H6v15M10 8h7m-7 4h7m-7 4h4',
+  copy: 'M8 8h12v13H8zM4 16V3h12',
+  external: 'M13 4h7v7M20 4 10 14M10 5H4v15h15v-6',
+  refresh: 'M20 9a8 8 0 1 0 0 6m0-12v6h-6',
+  trend: 'M3 18l6-7 4 4 8-10m-7 0h7v7',
+  swap: 'M3 7h17l-4-4M21 17H4l4 4',
+  target: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+};
+const icon = (k, s = 16) =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+const number = (x, n = 2) =>
+    x == null || !isFinite(x) ? '—' : (+x).toLocaleString('en-US', { maximumFractionDigits: n }),
+  money = (x, n = 2) =>
+    x == null || !isFinite(x)
+      ? '—'
+      : (x < 0 ? '−' : '') +
+        '$' +
+        Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: n, maximumFractionDigits: n }),
+  pct = (x, n = 1) => (!isFinite(x) || x == null ? '—' : x.toFixed(n) + '%'),
+  ratio = (a, b) => (b ? pct((100 * a) / b) : '—'),
+  color = (x) => (x > 0 ? 'good' : x < 0 ? 'bad' : 'muted'),
+  pnl = (x, n = 2) => `<span class="${color(x)}">${x > 0 ? '+' : ''}${money(x, n)}</span>`,
+  cent = (x) => (x == null ? '—' : number(x * 100, 3) + '¢'),
+  iso = (t) => new Date(t * 1000).toISOString(),
+  day = (t) => iso(t).slice(0, 10),
+  time = (t) => iso(t).slice(0, 19).replace('T', ' '),
+  date = (t) =>
+    new Date(t * 1000).toLocaleDateString('en-US', {
+      timeZone: 'UTC',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }),
+  duration = (t) =>
+    t < 60
+      ? t + 's'
+      : t < 3600
+        ? Math.floor(t / 60) + 'm ' + (t % 60) + 's'
+        : Math.floor(t / 3600) + 'h ' + Math.floor((t % 3600) / 60) + 'm',
+  short = (a) => a.slice(0, 6) + '…' + a.slice(-4),
+  sum = (a, f) => a.reduce((s, x) => s + f(x), 0),
+  bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)),
+  link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+const tabs = ['Overview', 'Price ranges', 'Execution', 'Performance', 'Positions', 'Activity', 'News'],
+  icons = ['grid', 'bars', 'wave', 'calendar', 'wallet', 'clock', 'news'];
+let D,
+  R,
+  A,
+  raw,
+  tab = 0,
+  range = 5,
+  mode = 'trade_pnl',
+  page = 0,
+  filter = '',
+  type = '',
+  dateFilter = '',
+  controller,
+  version = 0,
+  scope = null;
+const wasm = WebAssembly.compile(bytes(wasmData));
+async function compute(d) {
+  const w = (await WebAssembly.instantiate(await wasm)).exports;
+  const arr = d.rows.map((r) => (r[2] < 0 ? [r[0], 'OTHER', 0, 0, 0, 0, 0] : r.slice(0, 7)));
+  for (const [m, i, , , , , v] of d.pos) arr.push([0, 'MARK', m, i, 0, 0, v]);
+  const buf = new TextEncoder().encode(JSON.stringify(arr)),
+    ptr = w.allocate(buf.length);
+  new Uint8Array(w.memory.buffer, ptr, buf.length).set(buf);
+  const len = w.run(),
+    res = JSON.parse(new TextDecoder().decode(new Uint8Array(w.memory.buffer, w.output(), len)));
+  if (res.error) throw Error(res.error);
+  return res;
+}
+
+function summarize(d) {
+  const { markets, rows, pos, points } = d,
+    events = new Map(),
+    positions = new Map(),
+    days = {},
+    months = {},
+    ops = {},
+    buckets = Array.from({ length: 10 }, () => [0, 0, 0, 0]),
+    hours = Array(24).fill(0),
+    takers = new Map(),
+    byMarket = new Map();
+  let curve = [],
+    volume = 0,
+    count = 0,
+    takerVol = 0,
+    no = 0,
+    buys = 0,
+    high = 0,
+    open = 0,
+    openVal = 0,
+    peak = 0,
+    dd = 0,
+    streak = 0,
+    longest = 0,
+    up = 0,
+    down = 0,
+    flat = 0;
+  const period = (target, k) =>
+    (target[k] ??= {
+      k,
+      profit: null,
+      econ: null,
+      fills: 0,
+      buy: 0,
+      sell: 0,
+      merge: 0,
+      redeem: 0,
+      up: 0,
+      down: 0,
+    });
+  for (let j = 0; j < points.length; j++) {
+    let p = points[j],
+      prev = points[j - 1];
+    peak = Math.max(peak, p.trade_pnl);
+    dd = Math.min(dd, p.trade_pnl - peak);
+    curve.push(p.trade_pnl - peak);
+    if (!prev) continue;
+    const k = day(prev.timestamp),
+      delta = p.trade_pnl - prev.trade_pnl,
+      full = p.timestamp - prev.timestamp === 86400,
+      sign = Math.round(delta * 100);
+    for (const z of [period(days, k), period(months, k.slice(0, 7))]) {
+      z.profit += delta;
+      z.econ += p.economic_pnl - prev.economic_pnl;
+      z.real = (z.real || 0) + p.realized_pnl - prev.realized_pnl;
+      z.mark = (z.mark || 0) + p.unrealized_pnl - prev.unrealized_pnl;
+      if (full) {
+        if (sign > 0) z.up++;
+        else if (sign < 0) z.down++;
+      } else z.partial = true;
+    }
+    if (full) {
+      if (sign > 0) {
+        up++;
+        longest = Math.max(longest, ++streak);
+      } else {
+        streak = 0;
+        if (sign < 0) down++;
+        else flat++;
+      }
+    }
+  }
+  const event = (m) => {
+    let key = markets[m][4] || markets[m][1] || 'unknown';
+    if (!events.has(key))
+      events.set(key, {
+        key,
+        pnl: 0,
+        open: false,
+        missing: key === 'unknown',
+        first: null,
+        markets: new Set(),
+      });
+    let e = events.get(key);
+    e.markets.add(m);
+    return e;
+  };
+  for (const r of pos) {
+    let [m, i, s, , , , v, net] = r,
+      e = event(m);
+    e.pnl += Math.round(net * 10000);
+    e.open ||= s === 'OPEN';
+    if (s === 'OPEN') {
+      open++;
+      openVal += v;
+    }
+    positions.set(m + ':' + i, { r, buy: 0, sell: 0, bqty: 0, sqty: 0 });
+  }
+  rows.forEach(([t, op, m, i, n, p, c, taker], j) => {
+    ops[op] ??= { n: 0, v: 0 };
+    ops[op].n++;
+    ops[op].v += c;
+    const k = day(t),
+      trade = op === 'BUY' || op === 'SELL',
+      usd = n * p;
+    for (const z of [period(days, k), period(months, k.slice(0, 7))]) {
+      if (trade) {
+        z.fills++;
+        z[op.toLowerCase()] += usd;
+      }
+      if (op === 'MERGE') z.merge += c;
+      if (op === 'REDEEM') z.redeem += c;
+    }
+    if (m < 0 || !trade) return;
+    count++;
+    volume += usd;
+    if (taker) {
+      hours[Math.floor(t / 3600) % 24]++;
+      takerVol += usd;
+      if (!takers.has(t)) takers.set(t, new Set());
+      takers.get(t).add(markets[m][1] || m);
+    }
+    let e = event(m),
+      z = positions.get(m + ':' + i);
+    if (!z) e.missing = true;
+    if (!byMarket.has(m)) byMarket.set(m, []);
+    byMarket.get(m).push(j);
+    if (op === 'BUY') {
+      e.first ??= Math.min(9, Math.floor(10 * p));
+      buys += usd;
+      if (p > 0.7) high += usd;
+      if (markets[m][2][i] === 'No') no += usd;
+      if (z) {
+        z.buy += usd;
+        z.bqty += n;
+      }
+    } else if (z) {
+      z.sell += usd;
+      z.sqty += n;
+    }
+  });
+  const totals = [0, 0, 0, 0, 0];
+  for (const e of events.values()) {
+    if (e.first === null) continue;
+    const i = e.missing ? 4 : e.open ? 3 : e.pnl > 0 ? 0 : e.pnl < 0 ? 1 : 2;
+    totals[i]++;
+    if (i < 4) buckets[e.first][i]++;
+  }
+  const [wins, losses, ties] = totals;
+  const daily = Object.values(days).sort((a, b) => b.k.localeCompare(a.k)),
+    monthly = Object.values(months).sort((a, b) => b.k.localeCompare(a.k));
+  return {
+    curve,
+    latest: points.at(-1) || d.stats?.all_time_pnl || {},
+    wins,
+    losses,
+    ties,
+    totals,
+    completed: wins + losses + ties,
+    buckets,
+    positions: [...positions.values()],
+    events: [...events.values()]
+      .filter((e) => e.first != null && !e.missing)
+      .sort((a, b) => b.pnl - a.pnl),
+    byMarket,
+    daily,
+    monthly,
+    ops,
+    hours,
+    takers: takers.size,
+    parallel: [...takers.values()].filter((x) => x.size > 1).length,
+    volume,
+    count,
+    takerVol,
+    no,
+    buys,
+    high,
+    open,
+    openVal,
+    dd,
+    longest,
+    up,
+    down,
+    flat,
+  };
+}
+async function present(d, src, id) {
+  const result = await compute(d),
+    summary = summarize(d);
+  if (id !== version) return;
+  D = d;
+  R = result;
+  A = summary;
+  raw = src;
+  range = 5;
+  mode = 'trade_pnl';
+  document.body.classList.remove('start');
+  $('home').after($('search'));
+  $('profile').innerHTML =
+    `<div class="flex items-center gap-4 min-w-0">${avatar(d.name, d.photo)}<div class="min-w-0"><div class="flex items-center gap-3 flex-wrap"><h1>${esc(d.name)}</h1><span class="chip live"><i class="dot"></i>Fetched</span></div><div class="flex gap-2 items-center muted mt-1"><button class="flex items-center gap-2" onclick="copyWallet(this)" title="Copy address">${short(d.wallet)} ${icon('copy', 13)}</button>${link('https://polymarket.com/profile/' + d.wallet, icon('external', 14))}</div></div></div><div class="flex items-center gap-4"><span class="muted flex items-center gap-2">${icon('calendar')} ${d.rows.length ? date(d.rows[0][0]) + ' – ' + date(d.rows.at(-1)[0]) : 'No activity'}</span><button class="btn" title="Fetch current history" onclick="loadWallet(D.wallet,D.name,D.photo)">${icon('refresh', 14)} Refresh</button></div>`;
+  $('export').disabled = false;
+  statusText('');
+  go(0);
+}
+function copyWallet(el) {
+  navigator.clipboard
+    ?.writeText(D.wallet)
+    .then(() => {
+      const v = el.innerHTML;
+      el.innerText = 'Copied';
+      setTimeout(() => (el.innerHTML = v), 1200);
+    })
+    .catch(() => prompt('Wallet', D.wallet)) || prompt('Wallet', D.wallet);
+}
+function statusText(msg, error = false) {
+  $('status').className = error ? 'error' : '';
+  $('status').innerHTML = msg
+    ? `<span class="flex items-center gap-2">${error ? '' : `<i class="spin"></i>`}${esc(msg)}</span><button onclick="cancel()">${error ? 'Dismiss' : 'Cancel'}</button>`
+    : '';
+}
+function cancel() {
+  version++;
+  controller?.abort();
+  statusText('');
+}
+function start() {
+  lookupID++;
+  clearTimeout(timer);
+  cancel();
+  controller = new AbortController();
+  $('results').innerHTML = '';
+  return version;
+}
+function home() {
+  cancel();
+  lookupID++;
+  clearTimeout(timer);
+  D = R = A = raw = scope = null;
+  choices = [];
+  for (const id of ['profile', 'nav', 'view', 'results']) $(id).replaceChildren();
+  $('export').disabled = true;
+  $('query').value = '';
+  document.body.classList.add('start');
+  $('landing').append($('search'));
+  window.scrollTo(0, 0);
+}
+function photoURL(...sources) {
+  for (const value of sources) {
+    if (!value) continue;
+    try {
+      const u = new URL(value);
+      if (
+        u.protocol === 'https:' &&
+        !u.username &&
+        !u.password &&
+        (u.hostname.endsWith('.polymarket.com') ||
+          u.hostname === 'polymarket.com' ||
+          /^polymarket-[a-z0-9-]+\.s3[.-]([a-z0-9-]+\.)?amazonaws\.com$/.test(u.hostname) ||
+          ['pbs.twimg.com', 'lh3.googleusercontent.com'].includes(u.hostname))
+      )
+        return u.href;
+    } catch {}
+  }
+  return '';
+}
+function avatar(name, src) {
+  const url = photoURL(src);
+  return `<span class="avatar" aria-hidden="true">${esc(Array.from(name || '?')[0].toUpperCase())}${url ? `<img src="${esc(url)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
+}
+async function publicProfile(wallet, signal) {
+  try {
+    const response = await fetch(
+      'https://gamma-api.polymarket.com/public-profile?address=' + encodeURIComponent(wallet),
+      { signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]), credentials: 'omit' },
+    );
+    if (response.ok) {
+      const p = await response.json();
+      if (p?.proxyWallet?.toLowerCase() === wallet.toLowerCase()) return p;
+    }
+  } catch {}
+  return null;
+}
+function showChoices() {
+  $('results').innerHTML =
+    choices
+      .map((p, i) => {
+        const name = p.name || p.pseudonym || short(p.proxyWallet);
+        return `<button type="button" onclick="choose(${i})"><span class="who">${avatar(name, p.profileImage)}<b>${esc(name)}</b></span><small>${short(p.proxyWallet)}</small></button>`;
+      })
+      .join('') || '<div class="p-4 muted">No matching profile. Try a wallet address.</div>';
+}
+async function request(url, signal) {
+  for (let i = 0; i < 4; i++) {
+    signal.throwIfAborted();
+    try {
+      const r = await fetch(url, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
+        credentials: 'omit',
+      });
+      if (r.ok) return await r.json();
+      if (r.status < 500 && r.status !== 429) throw Error('API response ' + r.status);
+      if (i === 3) throw Error('Polymarket returned ' + r.status);
+    } catch (e) {
+      if (signal.aborted || i === 3 || e.message.startsWith('API response')) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 800 * 2 ** i));
+  }
+}
+const valid = (a) => /^0x[0-9a-f]{40}$/i.test(a);
+let choices = [],
+  timer,
+  lookupID = 0;
+async function search(submit) {
+  const current = ++lookupID;
+  clearTimeout(timer);
+  let q = $('query')
+    .value.trim()
+    .replace(/^https?:\/\/(www\.)?polymarket\.com\/(profile\/)?/i, '')
+    .split(/[?#/]/)[0]
+    .replace(/^@/, '');
+  if (!q) return;
+  if (valid(q)) {
+    if (submit) return loadWallet(q.toLowerCase());
+    const p = await publicProfile(q, AbortSignal.timeout(12000));
+    if (p && current === lookupID) {
+      choices = [p];
+      showChoices();
+    }
+    return;
+  }
+  if (/^0x/i.test(q) && q.length > 20) {
+    if (submit) statusText('Enter the full 42-character wallet address.', true);
+    return;
+  }
+  const value = $('query').value;
+  $('results').innerHTML = '<div class="p-4 muted">Looking up profiles…</div>';
+  try {
+    const res = await request(
+      'https://gamma-api.polymarket.com/public-search?' +
+        new URLSearchParams({ q, search_profiles: true, limit_per_type: 15 }),
+      AbortSignal.timeout(20000),
+    );
+    if (current !== lookupID || value !== $('query').value) return;
+    choices = (res.profiles || []).filter((p) => valid(p.proxyWallet));
+    const exact = choices.filter((p) =>
+      [p.name, p.pseudonym].some((n) => n?.toLowerCase() === q.toLowerCase()),
+    );
+    if (submit && exact.length === 1) return choose(choices.indexOf(exact[0]));
+    showChoices();
+  } catch (e) {
+    if (current === lookupID && value === $('query').value)
+      $('results').innerHTML =
+        '<div class="p-4 muted">Profile search unavailable. Try the wallet address instead.</div>';
+  }
+}
+function choose(i) {
+  const p = choices[i];
+  loadWallet(p.proxyWallet, p.name || p.pseudonym, p.profileImage);
+}
+$('query').oninput = () => {
+  clearTimeout(timer);
+  $('results').innerHTML = '';
+  if ($('query').value.trim().length >= 2) timer = setTimeout(() => search(false), 400);
+};
+$('search').onsubmit = (e) => {
+  e.preventDefault();
+  search(true);
+};
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('form')) {
+    lookupID++;
+    clearTimeout(timer);
+    $('results').innerHTML = '';
+  }
+});
+document.onkeydown = (e) => {
+  if (e.key === '/' && !e.target.matches('input,select')) {
+    e.preventDefault();
+    $('query').focus();
+  }
+  if (e.key === 'Escape') {
+    lookupID++;
+    clearTimeout(timer);
+    $('results').innerHTML = '';
+  }
+};
+async function loadWallet(wallet, name, photo) {
+  const id = start(),
+    signal = controller.signal;
+  $('query').value = '';
+  const identity = publicProfile(wallet, signal);
+  statusText('Fetching public history for ' + short(wallet) + '…');
+  const files = {},
+    routes = {
+      stats: ['user-stats', {}],
+      pnl: ['user-pnl', { interval: 'all', fidelity: '1d' }],
+      activity: ['activity', { limit: 1000 }],
+      closed: ['positions', { limit: 500, status: 'CLOSED', size_threshold: 0 }],
+      open: ['positions', { limit: 500, status: 'OPEN', size_threshold: 0 }],
+      redeemable: ['positions', { limit: 500, status: 'REDEEMABLE', size_threshold: 0 }],
+      taker: ['trades', { limit: 1000, taker_only: true }],
+      trades: ['trades', { limit: 1000, taker_only: false }],
+    };
+  let done = 0,
+    total = 0;
+  async function read(key) {
+    const [path, params] = routes[key],
+      list = [],
+      seen = new Set();
+    let cursor;
+    do {
+      const query = new URLSearchParams({ ...params, user: wallet });
+      if (cursor) query.set('cursor', cursor);
+      const res = await request('https://data-api.polymarket.com/v2/' + path + '?' + query, signal);
+      signal.throwIfAborted();
+      if (!params.limit) {
+        files[key] = res.data;
+        break;
+      }
+      if (!Array.isArray(res.data)) throw Error('Invalid ' + key + ' response');
+      for (const x of res.data) list.push(x);
+      total += res.data.length;
+      cursor = res.pagination?.next_cursor;
+      if ((cursor && seen.has(cursor)) || (!cursor && res.pagination?.has_more))
+        throw Error('Incomplete pagination for ' + key);
+      seen.add(cursor);
+      files[key] = list;
+      statusText(
+        'Loading ' +
+          short(wallet) +
+          ' · ' +
+          number(total) +
+          ' records · ' +
+          done +
+          ' / 8 feeds complete',
+      );
+    } while (cursor);
+    done++;
+  }
+  try {
+    const order = ['activity', 'trades', 'taker', 'stats', 'pnl', 'open', 'redeemable', 'closed'];
+    await Promise.all(
+      Array.from({ length: 5 }, async () => {
+        while (order.length) await read(order.shift());
+      }),
+    );
+    if (!files.activity.length && !files.stats) throw Error('No public activity found for that wallet.');
+    statusText('Matching purchases and exits in Rust…');
+    const markets = [],
+      index = new Map(),
+      positions = new Map();
+    function market(r) {
+      if (!r.condition_id) return -1;
+      if (!index.has(r.condition_id)) {
+        index.set(r.condition_id, markets.length);
+        markets.push([
+          r.title || 'Untitled market',
+          r.event_slug || '',
+          ['Yes', 'No'],
+          r.condition_id,
+          '',
+        ]);
+      }
+      let m = index.get(r.condition_id);
+      if (r.outcome && [0, 1].includes(r.outcome_index)) markets[m][2][r.outcome_index] = r.outcome;
+      if (r.event_id) markets[m][4] = String(r.event_id);
+      return m;
+    }
+    for (const r of [...files.closed, ...files.open, ...files.redeemable]) {
+      let m = market(r);
+      positions.set(r.token_id, [
+        m,
+        r.outcome_index,
+        r.status,
+        r.avg_price,
+        r.current_size,
+        r.current_price,
+        r.current_value,
+        r.total_pnl,
+        r.realized_pnl,
+        r.unrealized_pnl,
+      ]);
+    }
+    const key = (r) => r.transaction_hash + ':' + r.token_id + ':' + r.side,
+      set = new Set(files.taker.map(key));
+    let rows = files.activity
+      .map((r) => [
+        r.timestamp,
+        r.side || r.type,
+        market(r),
+        r.outcome_index ?? 0,
+        r.size || 0,
+        r.price || 0,
+        r.usdc_size || 0,
+        +set.has(key(r)),
+      ])
+      .sort((a, b) => a[0] - b[0]);
+    const trader = await identity;
+    if (id !== version) return;
+    await present(
+      {
+        wallet,
+        photo: photoURL(
+          trader?.profileImage,
+          photo,
+          files.open[0]?.profile_image,
+          files.trades[0]?.profile_image,
+          files.activity[0]?.profile_image,
+          files.closed[0]?.profile_image,
+        ),
+        name:
+          trader?.name ||
+          name ||
+          trader?.pseudonym ||
+          files.trades[0]?.name ||
+          files.activity[0]?.name ||
+          short(wallet),
+        markets,
+        pos: [...positions.values()],
+        rows,
+        points: files.pnl?.points || [],
+        stats: files.stats,
+        tradeCount: files.trades.length,
+      },
+      files,
+      id,
+    );
+  } catch (e) {
+    if (id === version) {
+      controller.abort();
+      statusText(
+        'Could not load ' +
+          short(wallet) +
+          '. ' +
+          e.message +
+          (D ? ' Previous results are unchanged.' : ''),
+        true,
+      );
+    }
+  }
+}
+
+const bar = (v, max, c = '') =>
+  `<div class="bar"><i style="width:${max ? Math.min(100, (100 * v) / max) : 0}%;background:${c || '#709bff'}"></i></div>`;
+function table(headers, rows) {
+  return `<div class="scroll"><table><thead><tr>${headers.map((h) => '<th>' + h + '</th>').join('')}</tr></thead><tbody>${rows.map((r) => '<tr>' + r.map((x) => '<td>' + x + '</td>').join('') + '</tr>').join('')}</tbody></table>${rows.length ? '' : '<div class="empty">No matching records</div>'}</div>`;
+}
+const box = (title, body, tools = '') =>
+    `<section class="card"><div class="head"><h2>${title}</h2>${tools}</div>${body}</section>`,
+  note = (t) => `<p class="note px-5 pb-5">${t}</p>`,
+  jump = (i, text) =>
+    `<button class="blue text-xs flex items-center gap-2" onclick="go(${i})">${text} ${icon('arrow', 14)}</button>`,
+  seg = (a, j, f) =>
+    `<div class="seg">${a.map((x, i) => `<button class="${i === j ? 'on' : ''}" onclick="${f}(${i})">${x}</button>`).join('')}</div>`;
+function spark(v, c) {
+  if (v.length < 2) return '';
+  const lo = Math.min(...v),
+    hi = Math.max(...v);
+  return `<svg class="spark" viewBox="0 0 90 34"><polyline fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round" points="${v.map((x, i) => [(i * 89) / (v.length - 1), 31 - (28 * (x - lo)) / (hi - lo || 1)].join(',')).join(' ')}"/></svg>`;
+}
+const metrics = (list) =>
+  `<div class="metrics">${list.map(([name, v, sub, ic, series, c]) => `<div class="card metric"><div class="label">${icon(ic || 'bars', 15)}${name}</div><div class="num">${v}</div><small>${sub}</small>${series ? spark(series, c) : ''}</div>`).join('')}</div>`;
+function plot() {
+  if (!$('plot')) return;
+  let series = D.points,
+    days = [1, 7, 30, 90, 365, 0][range],
+    end = series.at(-1)?.timestamp;
+  if (days) {
+    let start = series.findLastIndex((p) => p.timestamp <= end - days * 86400);
+    if (start >= 0) series = series.slice(start);
+  }
+  const el = $('plot'),
+    w = el.clientWidth,
+    h = el.clientHeight;
+  if (!series.length) {
+    $('profit').textContent = money(A.latest[mode]);
+    el.innerHTML = '<div class="empty">No P&L history available</div>';
+    return;
+  }
+  const values = series.map((p) => p[mode]),
+    start = series[0].timestamp,
+    baseline = range === 5 ? 0 : values[0],
+    delta = values.at(-1) - baseline;
+  $('profit').textContent = money(delta);
+  $('lineLabel').textContent =
+    (range === 5 ? 'All-time' : days + '-day') +
+    (mode === 'trade_pnl' ? ' trade' : ' economic') +
+    ' P&L';
+  const lo = Math.min(...values),
+    hi = Math.max(...values),
+    span = hi - lo || 1,
+    W = w - 62,
+    H = h - 35,
+    X = (t) => 3 + ((t - start) / (end - start || 1)) * W,
+    Y = (v) => 10 + ((hi - v) * H) / span;
+  const pts = series.map((p, i) => [X(p.timestamp), Y(values[i])]),
+    last = pts.at(-1),
+    path = 'M' + pts.map((p) => p.join(' ')).join(' L');
+  const labels = w < 500 ? 3 : 6;
+  el.innerHTML = `<svg width="100%" height="100%" aria-label="Cumulative P&L in dollars"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#558cff" stop-opacity=".37"/><stop offset="1" stop-color="#558cff" stop-opacity=".015"/></linearGradient></defs>
+ ${Array.from({ length: 5 }, (_, i) => {
+   const y = 10 + (H * i) / 4,
+     v = hi - (span * i) / 4;
+   return `<path d="M3 ${y}h${W}" stroke="#2a3342" stroke-dasharray="3 4"/><text x="${w - 1}" y="${y + 4}" fill="#8896ad" text-anchor="end" font-size="11">${Math.abs(v) >= 1000 ? money(v / 1000, Math.abs(v) > 9999 ? 0 : 1) + 'k' : money(v, span < 5 ? 2 : 0)}</text>`;
+ }).join('')}
+ <path d="${path} L${last[0]} ${H + 10} H3 Z" fill="url(#area)"/><path d="${path}" fill="none" stroke="#669aff" stroke-linejoin="round" stroke-width="2.3"/>
+ <circle cx="${last[0]}" cy="${last[1]}" r="7" fill="#639bff44"/><circle cx="${last[0]}" cy="${last[1]}" r="3.6" fill="#84b1ff"/>
+ ${Array.from({ length: labels }, (_, i) => {
+   let f = i / (labels - 1),
+     t = start + f * (end - start);
+   return `<text x="${3 + W * f}" y="${h - 3}" text-anchor="${i === 0 ? 'start' : i === labels - 1 ? 'end' : 'middle'}" fill="#8e9bb0" font-size="11">${end - start <= 2 * 86400 ? iso(t).slice(11, 16) : date(t).replace(/, .*/, '')}</text>`;
+ }).join('')}
+ <g id="guide" visibility="hidden"><path d="M0 0v${H + 10}" stroke="#8092b5" stroke-dasharray="3 4"/><circle id="marker" r="4" fill="#79a7ff"/></g></svg><div class="tip" id="tooltip" hidden></div>`;
+  el.onpointermove = (e) => {
+    let x = e.clientX - el.getBoundingClientRect().left,
+      i = pts.reduce((a, b, i) => (Math.abs(b[0] - x) < Math.abs(pts[a][0] - x) ? i : a), 0);
+    $('guide').setAttribute('transform', 'translate(' + pts[i][0] + ' 0)');
+    $('guide').setAttribute('visibility', 'visible');
+    $('marker').setAttribute('cy', pts[i][1]);
+    let tip = $('tooltip');
+    tip.hidden = false;
+    tip.style.left = Math.max(0, Math.min(w - 156, x + 10)) + 'px';
+    tip.innerHTML = `<small>${time(series[i].timestamp).slice(0, 16)}</small><br>${money(values[i])} cumulative`;
+  };
+  el.onpointerleave = () => {
+    $('guide')?.setAttribute('visibility', 'hidden');
+    if ($('tooltip')) $('tooltip').hidden = true;
+  };
+}
+function changeRange(i) {
+  range = i;
+  render();
+}
+function changeMode() {
+  mode = mode === 'trade_pnl' ? 'economic_pnl' : 'trade_pnl';
+  render();
+}
+window.addEventListener('resize', plot);
+function overview() {
+  let { wins, losses, ties, completed, latest: p, monthly, volume, count, dd, open, openVal } = A;
+  let w = completed ? (wins / completed) * 100 : 0,
+    l = completed ? (losses / completed) * 100 : 0;
+  let recent = A.daily.slice(0, 28).reverse();
+  return `<div class="hero"><section class="card pad">
+ <div class="flex items-start justify-between flex-wrap gap-2"><div><button class="label" onclick="changeMode()" title="Switch between trade and economic P&L"><span id="lineLabel">All-time trade P&L</span> ${icon('swap', 14)}</button><div id="profit" class="big good">${money(p.trade_pnl)}</div></div>${seg(['1D', '1W', '1M', '3M', '1Y', 'ALL'], range, 'changeRange')}</div>
+ <div id="plot"></div><div class="flex justify-between mt-3 gap-2 flex-wrap"><small>${mode === 'trade_pnl' ? 'Economic' : 'Trade'} P&L &nbsp; ${pnl(mode === 'trade_pnl' ? p.economic_pnl : p.trade_pnl)}</small><small>${p.timestamp ? 'As of ' + time(p.timestamp).slice(0, 16) + ' UTC' : ''}</small></div>
+ </section><section class="card pad"><div class="flex justify-between items-center"><h2>Event win rate</h2><button class="muted" onclick="help()" aria-label="Win rate methodology">${icon('info')}</button></div>
+ <div class="donut" style="background:conic-gradient(var(--good) 0 ${w}%,var(--red) ${w}% ${w + l}%,#586578 ${w + l}% 100%)"><div><strong class="big">${ratio(wins, completed)}</strong><small>${number(completed)} closed</small></div></div>
+ ${[
+   ['Profitable', wins, 'var(--good)'],
+   ['Losing', losses, 'var(--red)'],
+   ['Break-even', ties, '#76849a'],
+ ]
+   .map(
+     ([name, v, c]) =>
+       `<div class="key"><i class="dot" style="color:${c}"></i>${name}<b>${number(v)}</b><small>${ratio(v, completed)}</small></div>`,
+   )
+   .join('')}</section></div>
+ ${metrics([
+   [
+     'Trading volume',
+     money(volume, 0),
+     'Buys + sells',
+     'bars',
+     recent.map((x) => x.buy + x.sell),
+     '#6f9eff',
+   ],
+   [
+     'Trade fills',
+     number(count),
+     number(A.ops.BUY?.n || 0) + ' buys',
+     'swap',
+     recent.map((x) => x.fills),
+     '#b28bff',
+   ],
+   ['Open value', money(openVal, 0), number(open) + ' positions', 'wallet'],
+   [
+     'Max drawdown',
+     `<span class="bad">${money(dd, 0)}</span>`,
+     'Daily marks',
+     'trend',
+     A.curve.slice(-28),
+     '#ff8593',
+   ],
+ ])}
+ <div class="split">${box('Monthly P&L', monthTable(monthly.slice(0, 6)), jump(3, 'All dates'))}
+ ${box('Entry price distribution', distribution(), jump(1, 'All ranges'))}</div>
+ ${box('Top events', eventTable(A.events.slice(0, 5)), jump(4, 'View positions'))}
+ ${box('P&L breakdown', table(['Trade P&L', 'Net fees', 'Other income', 'Economic P&L', 'Unrealized'], [[pnl(p.trade_pnl), pnl(p.fees_paid), pnl(p.wallet_income), pnl(p.economic_pnl), pnl(p.unrealized_pnl)]]))}
+ `;
+}
+function monthTable(rows) {
+  let max = Math.max(...rows.map((r) => Math.abs(r.profit)));
+  return table(
+    ['Month', 'P&L', 'Relative size', 'Up / down'],
+    rows.map((r) => [
+      new Date(r.k + '-01').toLocaleDateString('en-US', {
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }),
+      pnl(r.profit, 0),
+      bar(Math.abs(r.profit), max, r.profit >= 0 ? '#30c9a5' : '#ff7989'),
+      `<span class="good">${r.up}</span> / <span class="bad">${r.down}</span>`,
+    ]),
+  );
+}
+const band = (i) => i * 10 + '–' + (i + 1) * 10 + '¢';
+function distribution() {
+  let b = R.bands.slice(0, 10),
+    max = Math.max(...b.map((x) => x.count));
+  return `<div class="px-5 pb-4">${b.map((x, i) => `<div class="flex items-center gap-3 text-xs" style="height:30px"><span class="muted w-16">${band(i)}</span><div class="flex-1">${bar(x.count, max)}</div><span class="w-12 text-right">${number(x.count)}</span><small class="w-12 text-right">${ratio(x.count, A.ops.BUY?.n)}</small></div>`).join('')}</div>`;
+}
+function eventTable(list) {
+  return table(
+    ['Event', 'Entry', 'Markets', 'State', 'Net P&L'],
+    list.map((e) => {
+      let m = [...e.markets][0],
+        r = D.markets[m];
+      return [
+        `<button class="title" onclick="eventView(${m})">${esc(e.markets.size > 1 ? r[1].replaceAll('-', ' ') : r[0])}</button>`,
+        band(e.first),
+        e.markets.size,
+        e.open ? 'Open' : 'Closed',
+        pnl(e.pnl / 10000),
+      ];
+    }),
+  );
+}
+function eventView(m) {
+  let e = A.events.find((e) => e.markets.has(m));
+  if (e) go(5, '', '', e.markets);
+}
+function ranges() {
+  const b = R.bands.slice(0, 10);
+  return (
+    metrics([
+      ['All purchases', number(A.ops.BUY?.n || 0), money(A.buys, 0) + ' gross', 'swap'],
+      ['Direct sales', number(A.ops.SELL?.n || 0), number(R.matches.length) + ' lot matches', 'trend'],
+      [
+        'Below 30¢',
+        money(
+          sum(b.slice(0, 3), (x) => x.net),
+          0,
+        ),
+        'Estimated net P&L',
+        'bars',
+      ],
+      [
+        '70¢ and up',
+        money(
+          sum(b.slice(7), (x) => x.net),
+          0,
+        ),
+        'Estimated net P&L',
+        'bars',
+      ],
+    ]) +
+    box(
+      'Profit by purchase price',
+      note(
+        'Each fill goes into its own 10¢ band. Cost includes fees reflected in activity cash. Return uses cumulative spend, including recycled dollars.',
+      ) +
+        table(
+          [
+            'Buy price',
+            'Buys',
+            'Avg buy $',
+            'Spend',
+            'Sales P&L',
+            'Merge P&L',
+            'Settled P&L',
+            'Open Δ',
+            'Total P&L',
+            'Return',
+          ],
+          b.map((x, i) => [
+            band(i),
+            number(x.count),
+            money(x.gross / x.count),
+            money(x.spend, 0),
+            ...[x.sale, x.merge, x.redeem, x.mark, x.net].map((v) => pnl(v)),
+            pct((100 * x.net) / x.spend, 2),
+          ]),
+        ),
+    ) +
+    box(
+      'Event results by first purchase',
+      note(
+        'Each event counts once. All outcomes are combined, including later trades in other bands. Win rate excludes open and incomplete events.',
+      ) +
+        table(
+          ['First buy', 'Closed', 'Profitable', 'Losing', 'Flat', 'Open', 'Win rate'],
+          A.buckets.map(([w, l, f, o], i) => [band(i), w + l + f, w, l, f, o, ratio(w, w + l + f)]),
+        ),
+    ) +
+    box(
+      'Direct sales · price returns',
+      note(
+        'FIFO matches, including partial sales. Returns use sell price divided by buy price minus one. Excludes fees, merges and redemptions.',
+      ) +
+        table(
+          [
+            'Buy price',
+            'Wins',
+            'Losses',
+            'Flat',
+            'Win rate',
+            'Avg win',
+            'Avg loss',
+            'Median win',
+            'Median loss',
+          ],
+          b.map(({ wins: w, losses: l, flat }, i) => [
+            band(i),
+            w[0],
+            l[0],
+            flat,
+            ratio(w[0], w[0] + l[0] + flat),
+            ...[w[1], l[1], w[2], l[2]].map((x) => `<span class="${color(x)}">${pct(x, 2)}</span>`),
+          ]),
+        ),
+    ) +
+    box(
+      'Capital allocation',
+      table(
+        ['Buy price', 'Gross spend', 'Share of spend', 'Buy fills', 'Later merge leg'],
+        b.map((x, i) => [
+          band(i),
+          money(x.gross),
+          ratio(x.gross, A.buys),
+          ratio(x.count, A.ops.BUY?.n),
+          money(x.hedge),
+        ]),
+      ),
+    ) +
+    `<p class="note">Split-origin inventory P&L ${pnl(R.bands[10].net)} is separate. Unmatched exits ${number(R.unmatched)} shares. Cost marked at zero for missing positions ${money(R.residual)}. ${number(A.totals[4])} incomplete event groups excluded. ${jump(5, 'Inspect individual fills')}</p>`
+  );
+}
+
+function pattern() {
+  const lots = sum(R.holds, (x) => x[0]),
+    quick = R.holds[0][0],
+    long = sum(R.holds.slice(2), (x) => x[0]);
+  const buys = R.bands.slice(0, 10),
+    fav = buys.reduce((a, b, i) => (b.net > buys[a].net ? i : a), 0);
+  const taker = D.rows.filter((r) => r[7] && r[2] >= 0),
+    groups = new Map();
+  let max = 0,
+    left = 0;
+  for (const [i, row] of taker.entries()) {
+    const key = D.markets[row[2]]?.[1] || row[2];
+    groups.set(key, (groups.get(key) || 0) + 1);
+    while (row[0] - taker[left][0] > 60) {
+      const m = taker[left++][2],
+        k = D.markets[m]?.[1] || m;
+      if (groups.get(k) === 1) groups.delete(k);
+      else groups.set(k, groups.get(k) - 1);
+    }
+    max = Math.max(max, groups.size);
+  }
+  const loss = R.matches.filter((x) => x[3] < 0);
+  const checks = [5, 10, 20, 30, 50].map((v) => [v, loss.filter((x) => Math.abs(x[3] + v) <= 1).length]);
+  return (
+    box(
+      'Trading style',
+      note(
+        lots
+          ? 'By purchase cost, ' +
+              ratio(quick, lots) +
+              ' of directly sold shares exited within five minutes and ' +
+              ratio(long, lots) +
+              ' stayed open longer than an hour. ' +
+              (buys[fav].net > 0
+                ? 'The largest estimated gain came from ' +
+                  band(fav) +
+                  ' purchases (' +
+                  money(buys[fav].net) +
+                  '). '
+                : '') +
+              'The busiest 60 seconds included taker trades in ' +
+              max +
+              ' event groups.'
+          : 'There are no comparable direct sales in this history.',
+      ),
+    ) +
+    box(
+      'Potential stop-loss levels',
+      note(
+        'Losing sale matches within one percentage point of each loss level. These clusters can reflect price movement or execution constraints. A trading rule cannot be inferred from fills alone.',
+      ) +
+        table(
+          ['Loss level', 'Nearby sales', 'Share of losses'],
+          checks.map(([v, n]) => [v + '%', number(n), ratio(n, loss.length)]),
+        ),
+    )
+  );
+}
+function execution() {
+  const { hours: h, ops: o } = A,
+    max = Math.max(...h),
+    labels = ['Under 5%', '5–10%', '10–20%', '20–30%', '30–50%', '50–75%', '75% or more'];
+  return (
+    metrics([
+      [
+        'Median sale time',
+        R.matches.length ? duration(R.saleTime) : '—',
+        'Weighted by entry cost',
+        'clock',
+      ],
+      ['Time between buys', R.pairs ? duration(R.gap) : '—', 'Median · paired shares', 'swap'],
+      ['Time to merge', R.pairs ? duration(R.delay) : '—', 'From the second buy', 'clock'],
+      ['Taker share', ratio(A.takerVol, A.volume), 'By traded dollars', 'wave'],
+    ]) +
+    pattern() +
+    box(
+      'How long positions were held',
+      note(
+        'Direct sales use entry to exit. Merged pairs use the time between buying the two sides. Gross gains exclude fees.',
+      ) +
+        table(
+          ['Time', 'Sold cost', 'Sale gain', 'Pairs merged', 'Pair gain'],
+          R.holds.map(([b, s, q, g], i) => [
+            ['≤ 5 minutes', '5–60 minutes', '1–24 hours', '1–7 days', 'Over 7 days'][i],
+            money(b),
+            pnl(s),
+            number(q),
+            pnl(g),
+          ]),
+        ),
+    ) +
+    `<div class="split">${box(
+      'Losing sales',
+      table(
+        ['Loss at exit', 'Matches', 'Share', ''],
+        R.stops.map((v, i) => [
+          labels[i],
+          number(v),
+          ratio(
+            v,
+            sum(R.stops, (x) => x),
+          ),
+          bar(v, Math.max(...R.stops), '#ff7989'),
+        ]),
+      ),
+    )}
+ ${box(
+   'Execution patterns',
+   `<div class="px-5 pb-4">${[
+     ['Direct sale matches', number(R.matches.length)],
+     ['Merges', number(o.MERGE?.n || 0)],
+     ['Matched pairs below $1', ratio(R.cheap, R.pairs)],
+     ['Gross paired gain', pnl(R.pairGain)],
+     ['Spent on No', ratio(A.no, A.buys)],
+     ['Spent above 70¢', ratio(A.high, A.buys)],
+     ['Taker fills', number(sum(h, (x) => x))],
+     ['Multi-event taker timestamps', number(A.parallel)],
+   ]
+     .map(([k, v]) => `<div class="key">${k}<b>${v}</b></div>`)
+     .join('')}</div>`,
+ )} </div>` +
+    box(
+      'Taker activity by UTC hour',
+      `<div class="px-5 pb-4"><div id="hourly">${h.map((n, i) => `<i title="${i}:00 UTC · ${n} fills" style="height:${max ? (100 * n) / max : 0}%"></i>`).join('')}</div><div class="flex justify-between muted mt-2">${[0, 3, 6, 9, 12, 15, 18, 21, 23].map((x) => `<span>${x}h</span>`).join('')}</div></div>` +
+        note(
+          'These are execution timestamps. A rapid merge, a cluster of losses or an overnight lull cannot prove automation, a fixed stop-loss or manual trading.',
+        ),
+    )
+  );
+}
+function performance() {
+  let l = A.latest;
+  return (
+    metrics([
+      ['Winning days', A.up, ratio(A.up, A.up + A.down + A.flat) + ' of full days', 'trend'],
+      ['Losing days', A.down, A.flat + ' flat days', 'wave'],
+      ['Longest win streak', A.longest + ' days', 'Daily trade P&L', 'calendar'],
+      ['All-time rewards', money(l.reward_income, 0), 'Excludes rebates', 'wallet'],
+    ]) +
+    box(
+      'Wallet economics',
+      table(
+        [
+          'Realized',
+          'Unrealized',
+          'Rewards',
+          'Maker rebates',
+          'Taker rebates',
+          'Yield',
+          'Net fees',
+          'Economic P&L',
+        ],
+        [
+          [
+            l.realized_pnl,
+            l.unrealized_pnl,
+            l.reward_income,
+            l.maker_rebate,
+            l.taker_rebate,
+            l.yield_income,
+            l.fees_paid,
+            l.economic_pnl,
+          ].map((x) => money(x)),
+        ],
+      ),
+    ) +
+    box(
+      'Performance history',
+      note(
+        'P&L changes use consecutive platform marks. Only full UTC days count toward streaks. Select a date to inspect its activity.',
+      ) + `<div id="history"></div>`,
+      `<select id="period" aria-label="Time interval" onchange="historyRows()"><option>Daily</option><option>Monthly</option></select><select id="order" aria-label="Sort returns" onchange="historyRows()"><option>Newest</option><option>Biggest gains</option><option>Biggest losses</option></select>`,
+    )
+  );
+}
+function historyRows() {
+  const mo = $('period').selectedIndex,
+    sort = $('order').selectedIndex,
+    list = [...(mo ? A.monthly : A.daily)];
+  if (sort)
+    list.sort((a, b) =>
+      a.profit == null ? 1 : b.profit == null ? -1 : (a.profit - b.profit) * (sort === 1 ? -1 : 1),
+    );
+  $('history').innerHTML =
+    table(
+      [
+        'UTC period',
+        'Trade P&L',
+        'Economic Δ',
+        'Realized Δ',
+        'Open Δ',
+        'Fills',
+        'Buys',
+        'Sales',
+        'Merges',
+        'Redeems',
+        ...(mo ? ['Up / down'] : []),
+      ],
+      list.map((x) => [
+        `<button onclick="go(5,'','${x.k}')">${x.k}${x.partial ? ' *' : ''}</button>`,
+        pnl(x.profit),
+        pnl(x.econ),
+        pnl(x.real),
+        pnl(x.mark),
+        number(x.fills),
+        ...[x.buy, x.sell, x.merge, x.redeem].map((v) => money(v)),
+        ...(mo ? [x.up + ' / ' + x.down] : []),
+      ]),
+    ) +
+    `<div class="p-4 muted">* Includes a partial interval. A dash means there is no opening or closing mark.</div>`;
+}
+function browserView() {
+  const p = tab === 4;
+  const selected = scope?.size === 1 ? [...scope][0] : null;
+  const details =
+    selected != null
+      ? box(
+          esc(D.markets[selected][0]),
+          table(
+            ['Outcome', 'Avg buy', 'Avg sale', 'Shares left', 'Total P&L'],
+            A.positions
+              .filter((x) => x.r[0] === selected)
+              .map((x) => [
+                esc(D.markets[selected][2][x.r[1]]),
+                cent(x.bqty ? x.buy / x.bqty : null),
+                cent(x.sqty ? x.sell / x.sqty : null),
+                number(x.r[4]),
+                pnl(x.r[7]),
+              ]),
+          ),
+          D.markets[selected][1]
+            ? link(
+                'https://polymarket.com/event/' + encodeURIComponent(D.markets[selected][1]),
+                'Polymarket ↗',
+              )
+            : '',
+        )
+      : '';
+  return (
+    details +
+    `<div class="toolbar"><div class="field">${icon('search')}<input id="filter" placeholder="Filter by market or outcome" aria-label="Filter markets" oninput="filter=this.value.toLowerCase();page=0;listRows()"></div>
+ <select id="type" aria-label="Filter by type" onchange="setType(this.value)">${['', ...(p ? ['OPEN', 'CLOSED', 'REDEEMABLE', 'EVENTS'] : ['MATCHES', ...Object.keys(A.ops)])].map((v) => `<option value="${esc(v)}" ${type === v ? 'selected' : ''}>${esc(v || 'All ' + (p ? 'positions' : 'actions'))}</option>`).join('')}</select>
+ ${p ? '<select id="psort" aria-label="Sort positions" onchange="page=0;listRows()"><option>Highest P&L</option><option>Lowest P&L</option><option>Largest value</option></select>' : `<input class="btn" type="${dateFilter.length === 7 ? 'month' : 'date'}" aria-label="UTC date" value="${dateFilter}" onchange="dateFilter=this.value;page=0;listRows()">`}
+ <button class="btn" onclick="go(tab)">Clear filters</button></div>
+ <div class="card"><div class="head"><h2 id="listTitle"></h2><div class="flex gap-3 items-center"><button id="prev" class="btn" onclick="page--;listRows()">Previous</button><span class="muted" id="pageNum"></span><button id="next" class="btn" onclick="page++;listRows()">Next</button></div></div><div id="items"></div></div>
+ <p class="note">${p ? 'Opening a market shows its full activity. Buy and sell prices are share-weighted averages. Position averages come from the API. Redeemable records are shown separately.' : 'Select a market title to isolate its activity. Cash amounts are unsigned. MATCHES shows individual FIFO sale matches by sale date.'}</p>`
+  );
+}
+function marketButton(m) {
+  return m < 0
+    ? 'Wallet'
+    : `<button class="title" onclick="go(5,'','',new Set([${m}]))">${esc(D.markets[m][0])}</button>`;
+}
+function setType(v) {
+  type = v;
+  page = 0;
+  listRows();
+}
+function listRows() {
+  const pos = tab === 4,
+    sort = $('psort')?.selectedIndex;
+  function match(m, i) {
+    const r = D.markets[m];
+    return (
+      (!scope || scope.has(m)) &&
+      (!filter || [r?.[0], r?.[1], r?.[2][i]].join(' ').toLowerCase().includes(filter))
+    );
+  }
+  const dateMatch = (t) => !dateFilter || day(t).startsWith(dateFilter);
+  let list, headers, draw;
+  if (pos && type === 'EVENTS') {
+    list = A.events.filter((e) => [...e.markets].some((m) => match(m, 0) || match(m, 1)));
+    if (sort === 1) list.reverse();
+  } else if (pos) {
+    list = A.positions
+      .filter(({ r }) => (!type || r[2] === type) && match(r[0], r[1]))
+      .sort((a, b) => (sort === 2 ? b.r[6] - a.r[6] : (b.r[7] - a.r[7]) * (sort === 1 ? -1 : 1)));
+    headers = [
+      'Market',
+      'Outcome',
+      'State',
+      'Shares',
+      'Avg buy',
+      'Avg sell',
+      'API avg',
+      'Mark',
+      'Value',
+      'Realized',
+      'Unrealized',
+      'Total P&L',
+    ];
+    draw = ({ r: [m, i, s, a, n, c, v, net, real, un], buy, sell, bqty, sqty }) => [
+      marketButton(m),
+      esc(D.markets[m][2][i]),
+      esc(s),
+      number(n),
+      cent(bqty ? buy / bqty : null),
+      cent(sqty ? sell / sqty : null),
+      cent(a),
+      cent(c),
+      money(v),
+      pnl(real),
+      pnl(un),
+      pnl(net),
+    ];
+  } else if (type === 'MATCHES') {
+    list = R.matches
+      .filter(([a, b]) => match(D.rows[a][2], D.rows[a][3]) && dateMatch(D.rows[b][0]))
+      .reverse();
+    headers = [
+      'Market',
+      'Outcome',
+      'Buy UTC',
+      'Sale UTC',
+      'Shares',
+      'Buy',
+      'Sell',
+      'Gross return',
+      'Net P&L',
+    ];
+    draw = ([a, b, n, r, g]) => {
+      const [t, , m, i, , p] = D.rows[a],
+        y = D.rows[b];
+      return [
+        marketButton(m),
+        esc(D.markets[m][2][i]),
+        time(t),
+        time(y[0]),
+        number(n, 6),
+        cent(p),
+        cent(y[5]),
+        pct(r, 2),
+        pnl(g),
+      ];
+    };
+  } else {
+    list = D.rows
+      .filter(([t, op, m, i]) => (!type || op === type) && match(m, i) && dateMatch(t))
+      .reverse();
+    headers = [
+      'Market',
+      'Time UTC',
+      'Action',
+      'Outcome',
+      'Quantity',
+      'Price',
+      'Cash',
+      'Taker',
+      'Research',
+    ];
+    draw = ([t, op, m, i, n, p, c, taker]) => {
+      const tr = op === 'BUY' || op === 'SELL';
+      return [
+        marketButton(m),
+        time(t),
+        `<span class="badge ${op === 'BUY' ? 'good' : op === 'SELL' ? 'bad' : 'blue'}">${esc(op)}</span>`,
+        tr ? esc(D.markets[m][2][i]) : '—',
+        number(n, 6),
+        tr ? cent(p) : '—',
+        money(c),
+        tr ? (taker ? 'Yes' : '—') : '—',
+        m < 0 ? '—' : newsLink(t, m),
+      ];
+    };
+  }
+  const pages = Math.ceil(list.length / 50),
+    slice = list.slice(page * 50, page * 50 + 50);
+  $('prev').disabled = page === 0;
+  $('next').disabled = page + 1 >= pages;
+  $('pageNum').innerText = (pages ? page + 1 : 0) + ' / ' + pages;
+  $('listTitle').textContent =
+    number(list.length) +
+    ' ' +
+    (type ? type.toLowerCase() : pos ? 'positions' : 'actions') +
+    (scope ? ' · selected markets' : '');
+  $('items').innerHTML = pos && type === 'EVENTS' ? eventTable(slice) : table(headers, slice.map(draw));
+  if ($('psort')) $('psort').options[2].disabled = type === 'EVENTS';
+}
+function newsLink(t, m) {
+  return link(
+    'https://www.google.com/search?tbm=nws&q=' +
+      encodeURIComponent(
+        D.markets[m][0].replace(/^Will /, '').replace(/\?$/, '') +
+          ' after:' +
+          day(t - 86400) +
+          ' before:' +
+          day(t + 172800),
+      ),
+    'Search news ↗',
+  );
+}
+function newsView() {
+  let matched = [];
+  for (let n of news) {
+    const ids = new Set([...A.byMarket.keys()].filter((m) => n.events.includes(D.markets[m][1])));
+    if (!ids.size) continue;
+    const trades = [...ids]
+      .flatMap((m) => A.byMarket.get(m))
+      .map((i) => D.rows[i])
+      .sort((a, b) => a[0] - b[0]);
+    const same = trades.filter((r) => day(r[0]) === n.date);
+    matched.push([
+      link(n.url, n.date + ' ↗'),
+      `<div class="text-left whitespace-normal min-w-48 max-w-sm">${esc(n.note)}<div class="sub">${esc(new URL(n.url).hostname)}</div></div>`,
+      day(trades[0][0]),
+      day(trades.at(-1)[0]),
+      same.length,
+      money(sum(same, (r) => r[4] * r[5])),
+      `<button onclick="go(5,'','',new Set([${[...ids]}]))">${trades.length} fills →</button>`,
+    ]);
+  }
+  const busiest = new Map();
+  for (let [t, op, m, i, n, p] of D.rows)
+    if (m >= 0 && (op === 'BUY' || op === 'SELL')) {
+      let k = day(t) + ':' + m;
+      if (!busiest.has(k)) busiest.set(k, [t, m, 0]);
+      busiest.get(k)[2] += n * p;
+    }
+  const days = [...busiest.values()].sort((a, b) => b[2] - a[2]);
+  return (
+    box(
+      'News timeline',
+      note(
+        'The included research covers 31 dated sources. Links appear when this wallet traded the same event group. Timing alone cannot establish motivation. Click the date to open the source.',
+      ) +
+        table(
+          [
+            'Date',
+            'Reporting',
+            'First fill',
+            'Last fill',
+            'Same-day fills',
+            'Same-day volume',
+            'All activity',
+          ],
+          matched.reverse(),
+        ),
+    ) +
+    box(
+      'Research by trading day',
+      note(
+        'The 100 largest market days by gross turnover. Search nearby headlines for any individual fill in Activity. News searches open externally.',
+      ) +
+        table(
+          ['Market', 'UTC date', 'Turnover', 'News'],
+          days.slice(0, 100).map(([t, m, v]) => [marketButton(m), day(t), money(v), newsLink(t, m)]),
+        ),
+    )
+  );
+}
+function go(i, kind = '', dt = '', markets = null) {
+  tab = i;
+  type = kind;
+  dateFilter = dt;
+  scope = markets;
+  page = 0;
+  filter = '';
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  $('nav').innerHTML = tabs
+    .map(
+      (x, i) =>
+        `<button onclick="go(${i})" class="${i === tab ? 'active' : ''}">${icon(icons[i])}${x}</button>`,
+    )
+    .join('');
+  $('view').innerHTML = [overview, ranges, execution, performance, browserView, browserView, newsView][
+    tab
+  ]();
+  if (tab === 0) {
+    plot();
+    $('profit').className = 'big ' + ($('profit').textContent.startsWith('−') ? 'bad' : 'good');
+  }
+  if (tab === 3) historyRows();
+  if (tab === 4 || tab === 5) listRows();
+}
+function modal(title, body) {
+  $('modal').innerHTML =
+    `<div class="flex items-center justify-between"><h2>${title}</h2><button class="btn" onclick="$('modal').close()">Close</button></div>${body}`;
+  $('modal').showModal();
+}
+function help() {
+  modal(
+    'How to read PolyLens',
+    `<div class="note"><p>Search by public username, Polymarket profile URL or proxy wallet address. Refresh retrieves new data. Searches and downloads use only public Polymarket APIs.</p>
+<p><b>Performance.</b> The chart shows cumulative marks. The selected period’s headline shows its change. Daily returns use consecutive UTC marks, rounded to cents for winning streaks. P&L includes open positions. Economic P&L incorporates net fees and other wallet income. Feeds update at different times.</p>
+<p><b>Events.</b> First buy sets the 10¢ band, lower bound inclusive. For tied timestamps the first feed record wins. Combine both sides and all markets under the same event ID. Exclude open or incomplete groups. Even sub-cent profits count. The closed count means the trader exited or the position resolved.</p>
+<p><b>Lots.</b> Match oldest shares first per outcome. Each sale may create several matches. Returns use the raw price change. Profit uses reported cash including embedded fees. Merging pays $1 per pair. Credit the combined profit to the earlier leg, since the other purchase can close the bet. Treat splits as separate inventory at 50¢ per side. The remaining cost is compared with position value. For unmatched inventory without a mark, assume zero value and disclose its cost. Rewards, rebates and combo positions are outside band estimates.</p>
+<p>Public history omits unfilled orders and intent. No strategy, stop-loss or bot use can be confirmed. ${link('https://docs.polymarket.com/migrate/data-api-v1-to-v2', 'Data API documentation ↗')}</p></div>`,
+  );
+}
+function download(key) {
+  let v =
+    key === 'profile'
+      ? D
+      : key === 'analytics'
+        ? {
+            wallet: D.wallet,
+            analysis: R,
+            events: A.events.map((e) => ({ ...e, pnl: e.pnl / 10000, markets: [...e.markets] })),
+            days: A.daily,
+            months: A.monthly,
+            eventBands: A.buckets,
+          }
+        : key === 'price-bands'
+          ? R.bands.map((b, i) => ({ range: i === 10 ? 'split' : band(i), ...b }))
+          : key === 'daily'
+            ? A.daily
+            : key === 'monthly'
+              ? A.monthly
+              : raw[key];
+  const url = URL.createObjectURL(new Blob([JSON.stringify(v)], { type: 'application/json' })),
+    a = document.createElement('a');
+  a.href = url;
+  a.download = D.wallet + '-' + key + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+$('export').onclick = () =>
+  modal(
+    'Export JSON',
+    `<p class="note">Profile includes all normalized activity, positions and P&L. Analytics includes FIFO matches indexed to the profile’s activity rows.</p>${['profile', 'analytics', 'price-bands', 'daily', 'monthly', ...Object.keys(raw)].map((k) => `<button class="btn" onclick="download('${k}')">${icon('down')}${k}.json</button>`).join('')}`,
+  );
+$('help').onclick = help;
+$('home').onclick = () => {
+  home();
+  $('query').focus();
+};
+home();
+</script></body></html>

@@ -1,6 +1,6 @@
 # PolyLens
 
-Open dist/index.html directly in a modern browser. Search by public Polymarket proxy wallet address, profile URL or username. Press / to focus search. Select an exact match or choose from the suggestions. Use Refresh for current public API data. No wallet connection, credentials, server or runtime package installation is required.
+Visit [PolyLens](https://kamalxbt.github.io/poly-profile-analyzer/) or open index.html directly in a modern browser. Search by public Polymarket proxy wallet address, profile URL or username. Press / to focus search. Select an exact match or choose from the suggestions. Use Refresh for current public API data. No wallet connection, credentials, server or runtime package installation is required.
 
 ## Build
 
@@ -12,7 +12,7 @@ cargo test --lib
 python3 build.py
 ```
 
-The source template index.html contains all JS and CSS. The build script compiles src/lib.rs to WebAssembly and inlines the binary, Tailwind utilities and research into dist/index.html. Serve that generated file on a static host or open it in Brave. A host with restrictive CSP must allow the inline app and WASM, plus HTTPS connections to gamma-api.polymarket.com and data-api.polymarket.com.
+Edit src/index.html for frontend changes. The source template contains all JS and CSS. The build script compiles src/lib.rs to WebAssembly and inlines the binary, Tailwind utilities and research into both index.html and dist/index.html. Commit both generated files after each build. GitHub Pages serves the root index.html from main. Serve that generated file on a static host or open it in Brave. A host with restrictive CSP must allow the inline app and WASM, plus HTTPS connections to gamma-api.polymarket.com and data-api.polymarket.com.
 
 ## Data and methods
 
